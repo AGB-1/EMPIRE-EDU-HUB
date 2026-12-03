@@ -126,12 +126,13 @@ details[open] .chev{transform:rotate(90deg)}
 
 /* events */
 .ev{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
-.ev img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.ev img{display:block;width:100%;height:auto}
 .ev .evb{padding:16px}
 .ev .dt{margin:0 0 4px;font-size:13px;color:var(--gold);font-weight:500}
 .ev h3{margin:0 0 6px;font-size:18px;font-weight:600;color:#fff}
 .ev .tx{margin:0 0 14px;color:var(--muted);font-size:15px}
 .ev .btn.main{animation:none}
+@media (min-width:560px){.ev:has(>img){display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center}}
 
 /* contact */
 .contact{background:var(--gold);color:#1A1203;padding:18px 20px}

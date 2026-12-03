@@ -1,6 +1,6 @@
 /* ===== UPCOMING EVENTS =====
    HOW TO ADD AN EVENT
-   1. Save your picture in the folder: images/events/   (example: images/events/post-utme.jpg)
+   1. Save your picture in the folder: images/events/   (example: images/events/post-utme.jpeg)
    2. Copy the EXAMPLE below and paste it between the [ and ] at the bottom of this file.
    3. Change the words. Keep the comma after the closing }.
    4. To remove an event, delete its block.
@@ -19,12 +19,17 @@
      title: "THE 2027 ADMISSION BLUEPRINT",
      date: "XXXXXX",
      text: "Register early and avoid last-minute stress.",
-     image: "images/events/post-utme.jpg",
+     image: "images/events/post-utme.jpeg",
      button: "Register now"
    },
 */
 
 window.EVENTS = [
-  // paste your events here
-
+  {
+    title: "The 2027 Admission Blueprint",
+    date: "Date coming soon",
+    text: "A free, five-day WhatsApp program covering university admissions, choosing a course, and preparing for JAMB and Post-UTME.",
+    image: "images/events/post-utme.jpeg",
+    button: "Ask about joining"
+  },
 ];
