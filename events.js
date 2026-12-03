@@ -16,8 +16,8 @@
    EXAMPLE:
 
    {
-     title: "Post-UTME registration is open",
-     date: "12 January 2027",
+     title: "THE 2027 ADMISSION BLUEPRINT",
+     date: "XXXXXX",
      text: "Register early and avoid last-minute stress.",
      image: "images/events/post-utme.jpg",
      button: "Register now"
