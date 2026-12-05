@@ -283,7 +283,7 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
 <section id="reviews">
   <h2>Reviews</h2>
 
-  <!-- APPROVED REVIEWS: new reviews arrive in your Netlify dashboard (Forms). To show one, copy the template below, paste it inside the list under this line, and edit the stars, text and name. The page shows 3 at a time; a "Show more" button shows the rest.
+  <!-- APPROVED REVIEWS: new reviews arrive in admin.html. Tap Approve there and they show here by themselves. You can still add one by hand: copy the template below and paste it inside the list. The page shows 3 at a time; a "Show more" button shows the rest.
   <div class="rev" data-r><div class="rs">★★★★★</div><p>“Write the review here.”</p><span class="who">Name · Institution</span></div>
   -->
   <div id="revlist">
@@ -295,10 +295,9 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
     <button class="btn main" type="button" id="wbtn" aria-expanded="false" aria-controls="rform">Write a review</button>
   </div>
 
-  <form class="rform" id="rform" name="reviews" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <form class="rform" id="rform" name="reviews" method="POST">
     <h3>Leave a review</h3>
-    <input type="hidden" name="form-name" value="reviews">
-    <p style="display:none"><label>Don’t fill this out: <input name="bot-field"></label></p>
+    <p style="display:none"><label>Don’t fill this out: <input name="website" tabindex="-1" autocomplete="off"></label></p>
     <div>
       <span class="f">Your rating</span>
       <div class="stars"><input type="radio" id="s5" name="rating" value="5" required><label for="s5" title="5 stars">★</label><input type="radio" id="s4" name="rating" value="4"><label for="s4" title="4 stars">★</label><input type="radio" id="s3" name="rating" value="3"><label for="s3" title="3 stars">★</label><input type="radio" id="s2" name="rating" value="2"><label for="s2" title="2 stars">★</label><input type="radio" id="s1" name="rating" value="1"><label for="s1" title="1 star">★</label></div>
@@ -308,19 +307,30 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
     <div><label class="f" for="rt">Your review</label><textarea id="rt" name="review" required></textarea></div>
     <button class="btn main" type="submit">Send review</button>
   </form>
-  <div id="thanks">Thank you! Your review has been sent.</div>
+  <div id="thanks">Thank you! Your review has been sent. It will show here after we approve it.</div>
   <div id="err">Sorry, your review could not be sent. Please try again, or message us on WhatsApp.</div>
 </section>
 <script>
 (function(){
-  var revs=[].slice.call(document.querySelectorAll('#revlist .rev[data-r]')),more=document.getElementById('more'),shown=3;
+  var list=document.getElementById('revlist'),more=document.getElementById('more'),norev=document.getElementById('norev'),shown=3,revs=[];
   function render(){
+    revs=[].slice.call(list.querySelectorAll('.rev[data-r]'));
     revs.forEach(function(r,i){r.style.display=i<shown?'':'none';});
     more.style.display=revs.length>shown?'inline-flex':'none';
-    document.getElementById('norev').style.display=revs.length?'none':'';
+    norev.style.display=revs.length?'none':'';
   }
   more.addEventListener('click',function(){shown+=3;render();});
   render();
+  fetch('/api/public').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    (d.reviews||[]).slice().reverse().forEach(function(x){
+      var c=document.createElement('div');c.className='rev';c.setAttribute('data-r','');
+      var st=document.createElement('div');st.className='rs';st.textContent=new Array((x.rating||5)+1).join('\u2605');
+      var p=document.createElement('p');p.textContent='\u201C'+(x.review||'')+'\u201D';
+      var w=document.createElement('span');w.className='who';w.textContent=[x.name,x.institution].filter(Boolean).join(' \u00B7 ');
+      c.appendChild(st);c.appendChild(p);c.appendChild(w);list.insertBefore(c,list.firstChild);
+    });
+    render();
+  }).catch(function(){});
   var f=document.getElementById('rform'),b=document.getElementById('wbtn');
   b.addEventListener('click',function(){
     var open=f.style.display==='grid';
@@ -330,7 +340,9 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
   });
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
+    var d=new FormData(f);
+    var body={type:'review',rating:d.get('rating'),name:d.get('name'),institution:d.get('institution'),review:d.get('review'),website:d.get('website')};
+    fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){if(!r.ok)throw 0;f.style.display='none';b.style.display='none';document.getElementById('err').style.display='none';document.getElementById('thanks').style.display='block';})
       .catch(function(){document.getElementById('err').style.display='block';});
   });

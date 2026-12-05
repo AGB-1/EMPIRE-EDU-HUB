@@ -93,40 +93,48 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
 <script src="questions.js"></script>
 <script>
 (function(){
-  var list=document.getElementById('qlist'),more=document.getElementById('qmore'),empty=document.getElementById('qempty'),shown=5;
-  var cards=(window.QUESTIONS||[]).map(function(q){
-    var d=document.createElement('article');d.className='qa';
-    var m=document.createElement('p');m.className='meta';
-    m.textContent=[q.name||'Anonymous',q.date].filter(Boolean).join(' · ');
-    var h=document.createElement('h3');h.textContent=q.question||'';
-    var al=document.createElement('p');al.className='al';al.textContent='Answer';
-    var a=document.createElement('p');a.className='ans';a.textContent=q.answer||'';
-    d.appendChild(m);d.appendChild(h);d.appendChild(al);d.appendChild(a);
-    list.appendChild(d);return d;
-  });
+  var list=document.getElementById('qlist'),more=document.getElementById('qmore'),empty=document.getElementById('qempty'),shown=5,cards=[];
+  function fmt(s){var d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+  function build(items){
+    list.textContent='';
+    cards=items.map(function(q){
+      var d=document.createElement('article');d.className='qa';
+      var m=document.createElement('p');m.className='meta';
+      m.textContent=[q.name||'Anonymous',q.date||fmt(q.createdAt)].filter(Boolean).join(' · ');
+      var h=document.createElement('h3');h.textContent=q.question||'';
+      var al=document.createElement('p');al.className='al';al.textContent='Answer';
+      var a=document.createElement('p');a.className='ans';a.textContent=q.answer||'';
+      d.appendChild(m);d.appendChild(h);d.appendChild(al);d.appendChild(a);
+      list.appendChild(d);return d;
+    });
+    render();
+  }
   function render(){
     cards.forEach(function(c,i){c.style.display=i<shown?'':'none';});
     more.style.display=cards.length>shown?'inline-flex':'none';
     empty.style.display=cards.length?'none':'';
   }
   more.addEventListener('click',function(){shown+=5;render();});
-  render();
+  var manual=window.QUESTIONS||[];
+  build(manual);
+  fetch('/api/public').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    build((d.questions||[]).concat(manual));
+  }).catch(function(){});
 })();
 </script>
 <!-- ===== END OF ANSWERED QUESTIONS ===== -->
 
-<!-- ===== START OF ASK FORM: questions arrive in Netlify > Forms > questions ===== -->
+<!-- ===== START OF ASK FORM: questions arrive in admin.html ===== -->
 <section id="ask">
   <h2>Ask your question</h2>
-  <form class="rform" id="qform" name="questions" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <form class="rform" id="qform" name="questions" method="POST">
     <h3>Send us your question</h3>
-    <input type="hidden" name="form-name" value="questions">
-    <p style="display:none"><label>Don’t fill this out: <input name="bot-field"></label></p>
+    <p style="display:none"><label>Don’t fill this out: <input name="website" tabindex="-1" autocomplete="off"></label></p>
     <div><label class="f" for="qn">Your name (optional)</label><input type="text" id="qn" name="name" autocomplete="name"></div>
     <div><label class="f" for="qq">Your question</label><textarea id="qq" name="question" required></textarea></div>
     <button class="btn main" type="submit">Send question</button>
   </form>
-  <div id="thanks">Thank you! Your question has been sent. We will answer it here soon.</div>
+  <div id="thanks">Thank you! Your question has been sent. We will answer it here once it is ready.</div>
   <div id="err">Your question could not be sent. Try again, or message us on WhatsApp.</div>
 </section>
 <script>
@@ -134,7 +142,9 @@ footer{padding:14px 20px;text-align:center;font-size:13px;color:var(--dim)}
   var f=document.getElementById('qform');
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(f)).toString()})
+    var d=new FormData(f);
+    var body={type:'question',name:d.get('name'),question:d.get('question'),website:d.get('website')};
+    fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){if(!r.ok)throw 0;f.style.display='none';document.getElementById('err').style.display='none';document.getElementById('thanks').style.display='block';})
       .catch(function(){document.getElementById('err').style.display='block';});
   });
